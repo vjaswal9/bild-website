@@ -364,7 +364,7 @@ function EventListCard({
             <ExtraFinancesPanel eventId={ev.id} tickets={tickets} registrations={registrations} reservation={isReservationEvent(ev)} />
           </Section>
           <Section title="Cash flow" tone="sky" {...sectionProps('cash')}>
-            <CashFlowPanel eventId={ev.id} tickets={tickets} registrations={registrations} />
+            <CashFlowPanel eventId={ev.id} tickets={tickets} registrations={registrations} reservation={isReservationEvent(ev)} />
           </Section>
           <Section title="Photos &amp; videos" {...sectionProps('photos')}>
             <GalleryManager event={ev} />

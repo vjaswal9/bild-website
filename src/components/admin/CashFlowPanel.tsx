@@ -28,10 +28,13 @@ function Tile({ label, value, tone }: { label: string; value: number; tone?: 'go
 // here changes a profit figure: costs and hand-typed income only gain a paid /
 // received flag, and payments towards the hotel bill are kept apart from costs
 // so they can never be counted twice.
-export default function CashFlowPanel({ eventId, tickets, registrations }: {
+export default function CashFlowPanel({ eventId, tickets, registrations, reservation = false }: {
   eventId: string
   tickets: EventTicket[]
   registrations: EventRegistration[]
+  // A restaurant reservation event: guests pay the restaurant directly, so the
+  // package prices are never a bill BILD has to pay.
+  reservation?: boolean
 }) {
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState('')
@@ -57,7 +60,7 @@ export default function CashFlowPanel({ eventId, tickets, registrations }: {
   }, [eventId])
   useEffect(() => { load() }, [load])
 
-  const bill = useMemo(() => hotelBillAed(registrations, tickets), [registrations, tickets])
+  const bill = useMemo(() => (reservation ? 0 : hotelBillAed(registrations, tickets)), [reservation, registrations, tickets])
   const flow = useMemo(() => data && buildCashFlow({
     card: data.card, revenue: data.revenue, costs: data.costs, costPayments: data.costPayments, venue: data.venue, hotelBill: bill, today: dubaiToday(),
   }), [data, bill])
@@ -203,6 +206,15 @@ export default function CashFlowPanel({ eventId, tickets, registrations }: {
       </div>
 
       {/* ---- The hotel / venue bill ---- */}
+      {reservation && data.venue.length === 0 ? (
+      <div className="rounded-xl border border-charcoal-600 bg-charcoal-700/30 px-4 py-4">
+        <p className="text-white text-sm font-semibold mb-1">Restaurant bill</p>
+        <p className="text-gray-400 text-xs">
+          Guests pay the restaurant directly for their packages, so there is no restaurant bill for BILD to pay on this event.
+          Anything BILD pays itself, such as decorations or entertainment, goes under Additional revenue &amp; costs.
+        </p>
+      </div>
+      ) : (
       <div className="rounded-xl border border-charcoal-600 bg-charcoal-700/30 px-4 py-4">
         <p className="text-white text-sm font-semibold mb-1">Hotel / venue bill</p>
         <p className="text-gray-400 text-xs mb-3">
@@ -257,6 +269,7 @@ export default function CashFlowPanel({ eventId, tickets, registrations }: {
           </button>
         )}
       </div>
+      )}
 
       {error && <p className="text-red-400 text-sm" role="alert">{error}</p>}
 
