@@ -30,8 +30,8 @@ import { getGoogleReviews } from '@/lib/google-reviews'
 // freshness and removes the round trip from the critical path entirely.
 //
 // Fetch-level caching is still deliberately NOT forced off here:
-// `fetchCache = 'force-no-store'` would override the 24h cache
-// getGoogleReviews() sets on its Places API call.
+// `fetchCache = 'force-no-store'` would bypass the hourly cache
+// getGoogleReviews() keeps in front of its saved Google copy.
 export const revalidate = 900
 
 export default async function Home() {
