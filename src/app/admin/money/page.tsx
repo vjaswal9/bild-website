@@ -5,6 +5,7 @@ import { MONEY_COOKIE, verifyMoneyToken } from '@/lib/admin-auth'
 import MoneyClient from './MoneyClient'
 import MoneyLock from './MoneyLock'
 import { summariseYear, yearOf, PaymentRow, CostRow } from '@/lib/money'
+import { isReservationEvent } from '@/lib/events'
 
 export const dynamic = 'force-dynamic'
 export const fetchCache = 'force-no-store'
@@ -41,7 +42,7 @@ export default async function MoneyPage({
       .from('operating_costs')
       .select('id, incurred_on, category, description, amount_aed, event_id')
       .order('incurred_on', { ascending: false }),
-    supabaseAdmin.from('events').select('id, title, event_date'),
+    supabaseAdmin.from('events').select('id, title, event_date, booking_mode'),
     supabaseAdmin.from('event_tickets').select('id, event_id, name, cost_price_aed'),
     supabaseAdmin
       .from('event_registrations')
@@ -89,6 +90,11 @@ export default async function MoneyPage({
   )
   const directByEvent = new Map<string, number>()
   const ticketsByEvent = new Map<string, number>()
+  // Restaurant reservation events: guests pay the restaurant for their
+  // packages, so those package cost prices are not BILD's cost.
+  const reservationEvents = new Set(
+    events.filter(e => isReservationEvent(e as { booking_mode?: string | null })).map(e => String(e.id)),
+  )
 
   for (const r of regs) {
     const eventId = String(r.event_id)
@@ -97,7 +103,7 @@ export default async function MoneyPage({
     // A complimentary ticket is the venue's own gift, not something BILD pays
     // to host - same exclusion the per-event admin panels apply, so this
     // dashboard's cost/profit figures agree with theirs for the same event.
-    if (r.is_complimentary) continue
+    if (r.is_complimentary || reservationEvents.has(eventId)) continue
 
     // The buyer's own ticket.
     let total = costById.get(String(r.ticket_id)) ?? costByEventAndName.get(`${eventId}::${String(r.ticket_name)}`) ?? 0

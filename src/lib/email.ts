@@ -2267,7 +2267,8 @@ export async function sendEventSalesReport(opts: {
     <p style="color:#8a857a;font-size:12px;line-height:1.6;margin-top:4px">
       Tickets counts paid bookings only, so it matches the door list. Revenue is ticket money less refunds. Costs are
       the cost price of the tickets sold, plus anything booked against the event, plus the card fee not recovered from
-      buyers. These are the same figures as the Money tab.
+      buyers. On a restaurant reservation event guests pay the restaurant directly, so their packages are not a cost to
+      BILD. These are the same figures as the Money tab.
     </p>
     <p style="margin-top:16px">
       <a href="https://www.bild.ae/admin" style="background:#C8861A;color:#fff;text-decoration:none;font-weight:bold;font-size:14px;padding:11px 22px;border-radius:8px;display:inline-block">Open the admin</a>

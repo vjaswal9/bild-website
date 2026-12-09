@@ -1,4 +1,5 @@
 import { supabaseAdmin } from './supabase-admin'
+import { isReservationEvent } from './events'
 
 // The numbers behind the daily ticket email.
 //
@@ -44,7 +45,7 @@ export async function buildEventSalesReport(now = new Date()): Promise<{
   windowDays: number
 }> {
   const [eventsRes, regsRes, ticketsRes, paymentsRes, costsRes, waitlistRes] = await Promise.all([
-    supabaseAdmin.from('events').select('id, title, event_date, end_date, capacity_limit').eq('status', 'published'),
+    supabaseAdmin.from('events').select('id, title, event_date, end_date, capacity_limit, booking_mode').eq('status', 'published'),
     supabaseAdmin.from('event_registrations').select('event_id, ticket_id, ticket_name, quantity, guest_names, status, is_complimentary'),
     supabaseAdmin.from('event_tickets').select('id, event_id, name, cost_price_aed'),
     supabaseAdmin.from('payments').select('event_id, revenue_aed, refunded_aed, stripe_fee_aed, fee_passed_on_aed'),
@@ -74,13 +75,17 @@ export async function buildEventSalesReport(now = new Date()): Promise<{
       const id = String(e.id)
       const paid = regs.filter(r => String(r.event_id) === id && r.status === 'paid')
 
+      // A restaurant reservation: guests pay the restaurant for their
+      // packages, so the package cost prices are not BILD's cost.
+      const reservation = isReservationEvent(e as { booking_mode?: string | null })
+
       let tickets_ = 0
       let directCost = 0
       for (const r of paid) {
         tickets_ += num(r.quantity) || 1
         // The venue's own gift, not a cost to BILD - same exclusion the
         // per-event admin panels apply, so this report can't disagree with them.
-        if (r.is_complimentary) continue
+        if (r.is_complimentary || reservation) continue
         directCost += costById.get(String(r.ticket_id))
           ?? costByEventAndName.get(`${id}::${String(r.ticket_name)}`)
           ?? 0
