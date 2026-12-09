@@ -2,7 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Star } from 'lucide-react'
 import { btnPrimary } from '@/lib/ui'
-import { GoogleGMark } from '@/components/icons/GoogleLogo'
+import { GoogleWordmark } from '@/components/icons/GoogleLogo'
 import HeroExtraSlides from './HeroExtraSlides'
 import { heroScrim } from '@/lib/hero-photos'
 
@@ -249,17 +249,24 @@ export default function HeroPhoto({
                     href={googleRating.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 group"
+                    className="inline-flex flex-col items-start gap-2.5 group"
                   >
-                    <span className="font-display text-3xl lg:text-4xl font-bold text-white leading-none">
-                      {googleRating.rating.toFixed(1)}
+                    <span className="inline-flex items-center gap-2">
+                      <span className="font-display text-3xl lg:text-4xl font-bold text-white leading-none">
+                        {googleRating.rating.toFixed(1)}
+                      </span>
+                      <span className="flex items-center gap-0.5">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star key={i} size={12} className={i < Math.round(googleRating.rating) ? 'fill-gold-400 text-gold-400' : 'text-white/25'} />
+                        ))}
+                      </span>
                     </span>
-                    <span className="flex items-center gap-0.5">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star key={i} size={12} className={i < Math.round(googleRating.rating) ? 'fill-gold-400 text-gold-400' : 'text-white/25'} />
-                      ))}
+                    {/* "Google Reviews": the full Google wordmark in its own
+                        colours, straight on the dark plate. */}
+                    <span className="inline-flex items-center gap-1.5 opacity-95 group-hover:opacity-100 transition-opacity">
+                      <GoogleWordmark className="h-4 w-auto" />
+                      <span className="text-[13px] font-semibold leading-none text-white/85">Reviews</span>
                     </span>
-                    <GoogleGMark className="h-3.5 w-3.5 opacity-80 group-hover:opacity-100 transition-opacity" />
                   </a>
                 </dd>
               </div>
