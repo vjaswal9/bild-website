@@ -12,22 +12,36 @@ export default function DirectoryOfflineNotice({ businesses }: { businesses: str
   const [busy, setBusy] = useState(false)
   const [result, setResult] = useState<{ sent: string[]; failed: string[] } | null>(null)
   const [error, setError] = useState('')
+  const [progress, setProgress] = useState(0)
 
   if (businesses.length === 0 && !result) return null
 
   async function send() {
     if (!confirm(`Send the "No payment needed" email to ${businesses.length} business${businesses.length === 1 ? '' : 'es'} now?`)) return
     setBusy(true); setError('')
+    const sent: string[] = []
+    const failed: { id: string; name: string }[] = []
     try {
-      const res = await fetch('/api/admin/directory/offline-notice', { method: 'POST' })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error || 'Something went wrong. Nothing more was sent.')
-      setResult({ sent: data.sent || [], failed: data.failed || [] })
-      router.refresh()
+      // The server sends a few at a time; keep asking until nothing is left.
+      for (let round = 0; round < 50; round++) {
+        const res = await fetch('/api/admin/directory/offline-notice', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ exclude: failed.map(f => f.id) }),
+        })
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(data.error || 'The connection dropped. Press Send again: nobody already sent to will get it twice.')
+        sent.push(...(data.sent || []))
+        failed.push(...(data.failed || []))
+        setProgress(sent.length)
+        if (!data.remaining) break
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
+      setResult({ sent, failed: failed.map(f => f.name) })
       setBusy(false)
+      router.refresh()
     }
   }
 
@@ -60,7 +74,7 @@ export default function DirectoryOfflineNotice({ businesses }: { businesses: str
               className="mt-4 inline-flex items-center gap-2 bg-gold-500 hover:bg-gold-600 disabled:opacity-60 text-white px-4 py-2 rounded-xl text-sm font-semibold"
             >
               {busy ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
-              {busy ? 'Sending, please wait...' : `Send "No payment needed" email to ${businesses.length}`}
+              {busy ? `Sending, please wait... ${progress} sent so far` : `Send "No payment needed" email to ${businesses.length}`}
             </button>
           )}
         </div>
