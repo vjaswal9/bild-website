@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { DIRECTORY_PUBLISHED } from '@/lib/launch'
 import { randomUUID } from 'crypto'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import {
@@ -31,6 +32,12 @@ export async function GET(req: NextRequest) {
       req.headers.get('x-cron-secret') === secret)
   if (!authed) {
     return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+  }
+
+  // The directory is offline: nothing about a listing is sent to businesses,
+  // and no listing is expired or delisted, until it is published again.
+  if (!DIRECTORY_PUBLISHED) {
+    return NextResponse.json({ ok: true, skipped: true, reason: 'Business Directory is offline; directory emails are paused.' })
   }
 
   const origin = process.env.NEXT_PUBLIC_SITE_URL || `https://${req.headers.get('host')}`

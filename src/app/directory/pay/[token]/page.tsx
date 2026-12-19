@@ -1,4 +1,5 @@
 import PageHero from '@/components/ui/PageHero'
+import { DIRECTORY_PUBLISHED } from '@/lib/launch'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import PayButton from '@/components/directory/PayButton'
 import { LISTING_MEMBER_FEE_AED, LISTING_NON_MEMBER_FEE_AED } from '@/lib/featured-copy'
@@ -25,6 +26,12 @@ function InfoState({ title, message }: { title: string; message: string }) {
 
 export default async function ListingPayPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
+
+  // While the directory is offline nothing can be paid for: no listing is
+  // visible, and every listing's paid time is given back at the relaunch.
+  if (!DIRECTORY_PUBLISHED) {
+    return <InfoState title="Payments are paused" message="The BILD Business Directory is offline for now, so no payment is needed. Your listing will not lapse while the directory is offline. Watch this space for the relaunch of the BILD Business Directory." />
+  }
 
   const { data: biz } = await supabaseAdmin
     .from('business_submissions')

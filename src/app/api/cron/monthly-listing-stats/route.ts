@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { DIRECTORY_PUBLISHED } from '@/lib/launch'
 import { ADMIN_COOKIE, verifyAdminToken } from '@/lib/admin-auth'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { sendMonthlyStatsEmail } from '@/lib/email'
@@ -38,6 +39,12 @@ export async function GET(req: NextRequest) {
       req.headers.get('x-cron-secret') === secret)
   const adminOk = await verifyAdminToken(req.cookies.get(ADMIN_COOKIE)?.value)
   if (!cronOk && !adminOk) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
+
+  // The directory is offline: nothing about a listing is sent to businesses,
+  // and no listing is expired or delisted, until it is published again.
+  if (!DIRECTORY_PUBLISHED) {
+    return NextResponse.json({ ok: true, skipped: true, reason: 'Business Directory is offline; directory emails are paused.' })
+  }
 
   // An admin can preview without anything being sent.
   const dryRun = adminOk && req.nextUrl.searchParams.get('dry') === '1'

@@ -2475,6 +2475,24 @@ export async function sendListingActivationEmail(opts: {
   await sendResendEmail(opts.to, `Approved! Activate your BILD listing`, html, 'Listing activation email')
 }
 
+// One-off notice, December 2026: a renewal reminder went out while the
+// directory was offline. Sent by scripts/send-directory-offline-notice.mts.
+export function directoryOfflineNoticeHtml(businessName: string) {
+  return bizEmailShell({
+    heading: 'No payment needed',
+    bodyHtml: `<p>You may have recently received an email from us asking you to renew your BILD Business Directory listing for <strong>${esc(businessName)}</strong>. Please ignore that email.</p>
+<p>The BILD Business Directory is currently offline, so no payment is required. Your listing will not lapse while the directory is offline, and any paid time you had left will be kept for you.</p>
+<p>Watch this space for the relaunch of the BILD Business Directory. We will be in touch before anything changes.</p>
+<p>Thank you for your support.</p>`,
+  })
+}
+
+export const DIRECTORY_OFFLINE_NOTICE_SUBJECT = 'Your BILD Business Directory listing: no payment needed'
+
+export async function sendDirectoryOfflineNotice(opts: { to: string; businessName: string }) {
+  await sendResendEmail(opts.to, DIRECTORY_OFFLINE_NOTICE_SUBJECT, directoryOfflineNoticeHtml(opts.businessName), 'Directory offline notice')
+}
+
 export async function sendListingRenewalReminder(opts: { to: string; businessName: string; feeAed: number; payUrl: string }) {
   const html = bizEmailShell({
     heading: `Your listing renews in 14 days`,

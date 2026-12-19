@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { DIRECTORY_PUBLISHED } from '@/lib/launch'
 import { stripe } from '@/lib/stripe'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { getClientIp, isRateLimitedShared } from '@/lib/rate-limit'
@@ -8,6 +9,10 @@ import { siteOrigin } from '@/lib/site-url'
 // Public, self-serve: any approved business can pay to become Featured any
 // time via their standing token, no admin action required.
 export async function POST(req: NextRequest) {
+  // No payments while the Business Directory is offline (see lib/launch.ts).
+  if (!DIRECTORY_PUBLISHED) {
+    return NextResponse.json({ error: 'The BILD Business Directory is offline for now, so no payment is needed.' }, { status: 503 })
+  }
   if (await isRateLimitedShared(`featured-checkout:${getClientIp(req)}`, { windowMs: 10 * 60 * 1000, max: 10 })) {
     return NextResponse.json({ error: 'Too many attempts. Please wait a few minutes and try again.' }, { status: 429 })
   }

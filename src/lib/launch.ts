@@ -56,6 +56,18 @@ export function isComingSoonPath(pathname: string): boolean {
 // path under /directory.
 export const DIRECTORY_PUBLISHED = false
 
+// The day the directory went offline. While it is offline every email to
+// businesses about their listing is paused (renewal, final reminder, expired,
+// monthly stats, document expiry) and the pay links show "payments paused".
+//
+// BEFORE switching DIRECTORY_PUBLISHED back to true, give every listing back
+// the paid time it lost while offline, or businesses will be told their
+// listing has expired the next morning:
+//
+//   node scripts/directory-relaunch-extend.mjs            (preview)
+//   node scripts/directory-relaunch-extend.mjs --apply    (writes)
+export const DIRECTORY_OFFLINE_SINCE = '2026-10-18'
+
 const DIRECTORY_PRIVATE_PREFIXES = [
   '/directory/pay',
   '/directory/renew',

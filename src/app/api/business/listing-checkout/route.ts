@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { DIRECTORY_PUBLISHED } from '@/lib/launch'
 import { stripe } from '@/lib/stripe'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { getClientIp, isRateLimitedShared } from '@/lib/rate-limit'
@@ -10,6 +11,10 @@ import { siteOrigin } from '@/lib/site-url'
 // business's own is_bild_member value server-side, never trusted from the
 // client, so it can't be tampered with.
 export async function POST(req: NextRequest) {
+  // No payments while the Business Directory is offline (see lib/launch.ts).
+  if (!DIRECTORY_PUBLISHED) {
+    return NextResponse.json({ error: 'The BILD Business Directory is offline for now, so no payment is needed.' }, { status: 503 })
+  }
   if (await isRateLimitedShared(`listing-checkout:${getClientIp(req)}`, { windowMs: 10 * 60 * 1000, max: 10 })) {
     return NextResponse.json({ error: 'Too many attempts. Please wait a few minutes and try again.' }, { status: 429 })
   }
