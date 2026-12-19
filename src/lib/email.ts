@@ -2476,7 +2476,7 @@ export async function sendListingActivationEmail(opts: {
 }
 
 // One-off notice, December 2026: a renewal reminder went out while the
-// directory was offline. Sent by scripts/send-directory-offline-notice.mts.
+// directory was offline. Sent from the admin Directory page (api/admin/directory/offline-notice).
 export function directoryOfflineNoticeHtml(businessName: string) {
   return bizEmailShell({
     heading: 'No payment needed',
@@ -2489,8 +2489,22 @@ export function directoryOfflineNoticeHtml(businessName: string) {
 
 export const DIRECTORY_OFFLINE_NOTICE_SUBJECT = 'Your BILD Business Directory listing: no payment needed'
 
-export async function sendDirectoryOfflineNotice(opts: { to: string; businessName: string }) {
-  await sendResendEmail(opts.to, DIRECTORY_OFFLINE_NOTICE_SUBJECT, directoryOfflineNoticeHtml(opts.businessName), 'Directory offline notice')
+// Returns whether Resend accepted it, so the admin send can record only real sends.
+export async function sendDirectoryOfflineNotice(opts: { to: string; businessName: string }): Promise<boolean> {
+  if (!apiKey) { console.warn('Email skipped: RESEND_API_KEY not set'); return false }
+  try {
+    const result = await new Resend(apiKey).emails.send({
+      from: FROM, to: opts.to, subject: DIRECTORY_OFFLINE_NOTICE_SUBJECT, html: directoryOfflineNoticeHtml(opts.businessName),
+    })
+    if (result.error) {
+      await alertEmailFailure(opts.to, 'Directory offline notice', result.error.message || String(result.error))
+      return false
+    }
+    return true
+  } catch (e) {
+    await alertEmailFailure(opts.to, 'Directory offline notice', e instanceof Error ? e.message : String(e))
+    return false
+  }
 }
 
 export async function sendListingRenewalReminder(opts: { to: string; businessName: string; feeAed: number; payUrl: string }) {

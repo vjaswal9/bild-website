@@ -6,6 +6,9 @@ import { BusinessSubmission } from '@/lib/supabase'
 import { CheckCircle, XCircle, Clock, ExternalLink, FileText, Star, TrendingUp, Search, X, Pencil, Trash2, ShieldAlert, AlertTriangle, Loader2, Send, Pause, Play } from 'lucide-react'
 import Link from 'next/link'
 import EditBusinessForm from './EditBusinessForm'
+import DirectoryOfflineNotice from '@/components/admin/DirectoryOfflineNotice'
+import { needsOfflineNotice } from '@/lib/directory-offline-notice'
+import { DIRECTORY_PUBLISHED } from '@/lib/launch'
 import AdminNav from '@/components/admin/AdminNav'
 import { MemberContact, isVerifiedMemberContact } from '@/lib/member-match'
 import ModalPortal from '@/components/ui/ModalPortal'
@@ -443,6 +446,10 @@ export default function AdminDashboard({ submissions, members }: { submissions: 
             <Star size={15} className="text-gold-400" /> Google reviews invitation
           </Link>
         </div>
+
+        {!DIRECTORY_PUBLISHED && (
+          <DirectoryOfflineNotice businesses={submissions.filter(needsOfflineNotice).map(s => s.business_name)} />
+        )}
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4 mb-6">

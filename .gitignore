@@ -46,4 +46,3 @@ next-env.d.ts
 
 # Dated backups taken by hand before a risky change.
 /.icon-backup-*
-scripts/.directory-offline-notice-sent.json
